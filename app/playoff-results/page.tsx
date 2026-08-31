@@ -47,7 +47,7 @@ function PlayoffResultsView() {
         )}
       </div>
       {standings.length > 0 ? (
-        <div className="group-table">
+        <div className="group-table table-card">
           <PlayoffStandingsTable rows={standings} />
         </div>
       ) : (

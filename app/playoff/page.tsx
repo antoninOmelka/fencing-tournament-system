@@ -94,7 +94,9 @@ function PlayoffView() {
           </div>
         </div>
         <h2 className="playoff-preview-title">Preview</h2>
-        <PlayoffBracket view={toPlayoffView(preview)} />
+        <div className="group-card">
+          <PlayoffBracket view={toPlayoffView(preview)} />
+        </div>
       </>
     );
   }
@@ -130,10 +132,12 @@ function PlayoffView() {
           </StyledButton>
         </div>
       </div>
-      <PlayoffBracket
-        view={toPlayoffView(playoff)}
-        onWinnerClick={isSaving ? undefined : markWinner}
-      />
+      <div className="group-card">
+        <PlayoffBracket
+          view={toPlayoffView(playoff)}
+          onWinnerClick={isSaving ? undefined : markWinner}
+        />
+      </div>
 
       <RegeneratePlayoffModal
         open={regenerateModalOpen}

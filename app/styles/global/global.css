@@ -203,6 +203,14 @@ main {
   margin-bottom: 30px;
 }
 
+/* single-table pages: no wrapping box — the table itself is the card,
+   with the same radius and soft shadow as .group-card; the container's
+   overflow clips the black header into the rounded corners */
+.table-card .MuiTableContainer-root {
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
 /* card visually separating one group from another in the overview */
 .group-card {
   background-color: #fff;

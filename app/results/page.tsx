@@ -40,7 +40,7 @@ function ResultsView() {
           Print Group Results
         </StyledButton>
       </div>
-      <div className="group-table">
+      <div className="group-table table-card">
         <ResultsTable rows={rows} />
       </div>
     </>

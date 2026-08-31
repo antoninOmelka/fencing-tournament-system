@@ -48,7 +48,7 @@ function ParticipantsView() {
           Print Participants
         </StyledButton>
       </div>
-      <div className="group-table">
+      <div className="group-table table-card">
         <ParticipantsTable
           rows={rows}
           onAdd={addParticipant}
