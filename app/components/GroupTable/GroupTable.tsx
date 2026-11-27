@@ -1,5 +1,6 @@
 import "./../../styles/global/global.css";
 
+import Link from "next/link";
 import {
   Paper,
   Table,
@@ -23,6 +24,7 @@ function GroupTable({ view }: GroupTableProps) {
         <h2 className="group-title">Group {view.id}</h2>
         <StyledButton
           variant="contained"
+          component={Link}
           href={`/groups/${view.id}`}
           startIcon={<EditIcon />}
         >
