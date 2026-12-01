@@ -2,21 +2,29 @@ import "@/app/styles/global/global.css";
 import { StyledTableRow, StyledTableCell } from "@/app/styles/shared/tables";
 import { Group } from "@/app/types/group";
 import { Participant } from "@/app/types/participant";
+import {
+  BoutCell,
+  PendingBout,
+  applyScorePick,
+  canEditCell,
+  cellDisplay,
+  enteredScore,
+  pairIsDraw,
+  sameBout,
+} from "@/app/lib/boutScoreEntry";
 import { calculateStats } from "@/app/lib/calculateStats";
 import { matchesFromResults } from "@/app/lib/matchesFromResults";
-import { mirrorResultValue } from "@/app/lib/mirrorResultValue";
-import { resultSchema } from "@/app/lib/resultSchema";
 import { updateResultCell } from "@/app/lib/updateResultCell";
 import {
   Alert,
   Paper,
+  Popper,
   Table,
   TableBody,
   TableContainer,
   TableHead,
-  TextField,
 } from "@mui/material";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type EditableGroupTableProps = {
   group: Group;
@@ -24,77 +32,149 @@ type EditableGroupTableProps = {
   setIsValid: (isValid: boolean) => void;
 };
 
+const TOUCHES = [0, 1, 2, 3, 4, 5];
+
+function cellKey(row: number, col: number): string {
+  return `${row}:${col}`;
+}
+
 function EditableGroupTable({
   group,
   onGroupChange,
   setIsValid,
 }: EditableGroupTableProps) {
-  const [resultErrors, setResultErrors] = useState<
-    Record<number, Record<number, string>>
-  >({});
+  const [openCell, setOpenCell] = useState<BoutCell | null>(null);
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const [pending, setPending] = useState<PendingBout | null>(null);
+  const anchors = useRef(new Map<string, HTMLButtonElement>());
   const { participants } = group;
   const results = group.results || [];
-  // live stats — recomputed from the match records on every edit
   const stats = calculateStats(group);
+  const draw = pairIsDraw(pending);
 
-  const setCellError = (
-    errors: Record<number, Record<number, string>>,
-    rowIndex: number,
-    colIndex: number,
-    value: string,
-  ) => {
-    // an empty cell means the bout was not fenced yet, which is fine
-    if (value === "" || resultSchema.safeParse(value).success) {
-      if (errors[rowIndex]) {
-        errors[rowIndex] = { ...errors[rowIndex] };
-        delete errors[rowIndex][colIndex];
-        if (Object.keys(errors[rowIndex]).length === 0) {
-          delete errors[rowIndex];
-        }
+  useEffect(() => {
+    setIsValid(pending === null);
+  }, [pending, setIsValid]);
+
+  useEffect(() => {
+    if (!openCell) {
+      return;
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) {
+        return;
       }
-    } else {
-      errors[rowIndex] = {
-        ...errors[rowIndex],
-        [colIndex]: "Invalid format",
-      };
-    }
-  };
-
-  const handleResultChange = (
-    value: string,
-    rowIndex: number,
-    colIndex: number,
-  ) => {
-    const newErrors: Record<number, Record<number, string>> = {
-      ...resultErrors,
+      if (target.closest("[data-score-picker], [data-result-cell]")) {
+        return;
+      }
+      if (pending) {
+        return;
+      }
+      setOpenCell(null);
+      setAnchorEl(null);
     };
+    document.addEventListener("pointerdown", onPointerDown, true);
+    return () =>
+      document.removeEventListener("pointerdown", onPointerDown, true);
+  }, [openCell, pending]);
 
-    let newResults = updateResultCell(results, rowIndex, colIndex, value);
-    setCellError(newErrors, rowIndex, colIndex, value);
-
-    const mirrorBefore = results[colIndex]?.[rowIndex] || "";
-    const mirrorAfter = mirrorResultValue(value, mirrorBefore);
-    if (mirrorAfter !== mirrorBefore) {
-      newResults = updateResultCell(
-        newResults,
-        colIndex,
-        rowIndex,
-        mirrorAfter,
-      );
-      setCellError(newErrors, colIndex, rowIndex, mirrorAfter);
+  const focusCell = (row: number, col: number, node?: HTMLElement | null) => {
+    const anchor = node ?? anchors.current.get(cellKey(row, col)) ?? null;
+    if (anchor) {
+      anchor.scrollIntoView({ block: "nearest", inline: "nearest" });
+      // room for the pad under this cell and, when needed, under its partner
+      const spaceBelow =
+        window.innerHeight - anchor.getBoundingClientRect().bottom;
+      const needed = 300;
+      if (spaceBelow < needed) {
+        window.scrollBy(0, needed - spaceBelow);
+      }
     }
-
-    // the matrix is only the edit buffer — match records are what gets saved
-    const newMatches = matchesFromResults(
-      participants,
-      group.matches || [],
-      newResults,
-    );
-
-    onGroupChange({ ...group, results: newResults, matches: newMatches });
-    setResultErrors(newErrors);
-    setIsValid(Object.keys(newErrors).length === 0);
+    setOpenCell({ row, col });
+    setAnchorEl(anchor);
   };
+
+  const closePicker = () => {
+    setOpenCell(null);
+    setAnchorEl(null);
+  };
+
+  const writeCells = (
+    writes: Array<{ row: number; col: number; value: string }>,
+  ) => {
+    if (writes.length === 0) {
+      return;
+    }
+    const matrix = writes.reduce(
+      (current, write) =>
+        updateResultCell(current, write.row, write.col, write.value),
+      results,
+    );
+    onGroupChange({
+      ...group,
+      results: matrix,
+      matches: matchesFromResults(participants, group.matches || [], matrix),
+    });
+  };
+
+  const handleCellClick = (
+    row: number,
+    col: number,
+    node: HTMLButtonElement,
+  ) => {
+    if (!canEditCell(pending, row, col)) {
+      return;
+    }
+    if (openCell?.row === row && openCell.col === col && pending === null) {
+      closePicker();
+      return;
+    }
+    focusCell(row, col, node);
+  };
+
+  const handlePick = (score: number) => {
+    if (!openCell) {
+      return;
+    }
+    const next = applyScorePick(openCell, pending, results, score);
+    writeCells(next.writes);
+    setPending(next.pending);
+    if (next.open) {
+      focusCell(next.open.row, next.open.col);
+    } else {
+      closePicker();
+    }
+  };
+
+  const handleClear = () => {
+    if (!openCell) {
+      return;
+    }
+    const { row, col } = openCell;
+    const writes: Array<{ row: number; col: number; value: string }> = [];
+    if ((results[row]?.[col] ?? "") !== "") {
+      writes.push({ row, col, value: "" });
+    }
+    if ((results[col]?.[row] ?? "") !== "") {
+      writes.push({ row: col, col: row, value: "" });
+    }
+    writeCells(writes);
+    setPending(null);
+    closePicker();
+  };
+
+  const openName = openCell ? participants[openCell.row]?.name : "";
+  const opponentName = openCell ? participants[openCell.col]?.name : "";
+  const selected =
+    openCell === null
+      ? null
+      : enteredScore(results, pending, openCell.row, openCell.col);
+  const canClear =
+    openCell !== null &&
+    (pending !== null ||
+      (results[openCell.row]?.[openCell.col] ?? "") !== "" ||
+      (results[openCell.col]?.[openCell.row] ?? "") !== "");
 
   return (
     <>
@@ -124,33 +204,71 @@ function EditableGroupTable({
                   <StyledTableCell className="center">
                     {participantIndex + 1}
                   </StyledTableCell>
-                  {results.map((result: string[], resultIndex: number) => (
-                    <StyledTableCell
-                      className="result"
-                      key={`${participant.id}-${resultIndex}`}
-                    >
-                      {participantIndex === resultIndex ? (
-                        <TextField
-                          className="group-table-empty-cell"
-                          disabled
-                        ></TextField>
-                      ) : (
-                        <TextField
-                          value={results[participantIndex]?.[resultIndex] || ""}
-                          onChange={(e) =>
-                            handleResultChange(
-                              e.target.value.toUpperCase(),
-                              participantIndex,
-                              resultIndex,
-                            )
-                          }
-                          error={
-                            !!resultErrors?.[participantIndex]?.[resultIndex]
-                          }
-                        ></TextField>
-                      )}
-                    </StyledTableCell>
-                  ))}
+                  {participants.map((_, resultIndex) => {
+                    const text = cellDisplay(
+                      results,
+                      pending,
+                      participantIndex,
+                      resultIndex,
+                    );
+                    const open =
+                      openCell?.row === participantIndex &&
+                      openCell.col === resultIndex;
+                    const partner =
+                      openCell !== null &&
+                      openCell.row === resultIndex &&
+                      openCell.col === participantIndex;
+                    const locked = !canEditCell(
+                      pending,
+                      participantIndex,
+                      resultIndex,
+                    );
+                    const tone = cellTone(
+                      text,
+                      pending,
+                      participantIndex,
+                      resultIndex,
+                    );
+                    return (
+                      <StyledTableCell
+                        className="result"
+                        key={`${participant.id}-${resultIndex}`}
+                      >
+                        {participantIndex === resultIndex ? (
+                          <div className="group-table-diagonal"></div>
+                        ) : (
+                          <button
+                            type="button"
+                            className={`result-cell-button${tone}${open ? " is-open" : ""}${partner ? " is-pair" : ""}`}
+                            data-result-cell=""
+                            ref={(node) => {
+                              const key = cellKey(
+                                participantIndex,
+                                resultIndex,
+                              );
+                              if (node) {
+                                anchors.current.set(key, node);
+                              } else {
+                                anchors.current.delete(key);
+                              }
+                            }}
+                            aria-expanded={open}
+                            aria-label={`${participant.name} versus ${participants[resultIndex]?.name ?? ""}${text ? `, ${text}` : ", no score"}`}
+                            disabled={locked}
+                            onClick={(event) =>
+                              handleCellClick(
+                                participantIndex,
+                                resultIndex,
+                                event.currentTarget,
+                              )
+                            }
+                          >
+                            {text}
+                          </button>
+                        )}
+                      </StyledTableCell>
+                    );
+                  })}
                   <StyledTableCell className="stat">
                     {stats[participantIndex].wins}
                   </StyledTableCell>
@@ -172,20 +290,121 @@ function EditableGroupTable({
           </TableBody>
         </Table>
       </TableContainer>
-      {Object.keys(resultErrors).length > 0 && (
+
+      <Popper
+        open={Boolean(anchorEl)}
+        anchorEl={anchorEl}
+        placement="bottom"
+        popperOptions={{ strategy: "fixed" }}
+        modifiers={[
+          { name: "offset", options: { offset: [0, 8] } },
+          { name: "flip", enabled: false },
+          {
+            name: "preventOverflow",
+            options: { padding: 8, altAxis: true, tether: false },
+          },
+          {
+            name: "clearPartner",
+            enabled: true,
+            phase: "main",
+            requires: ["preventOverflow"],
+            fn({ state }) {
+              const offsets = state.modifiersData.popperOffsets;
+              if (!offsets) {
+                return;
+              }
+              const partner = document.querySelector(
+                ".result-cell-button.is-pair",
+              );
+              if (!partner) {
+                return;
+              }
+              const partnerRect = partner.getBoundingClientRect();
+              const top = offsets.y;
+              const bottom = top + state.rects.popper.height;
+              if (partnerRect.bottom > top && partnerRect.top < bottom) {
+                offsets.y = partnerRect.bottom + 8;
+              }
+            },
+          },
+        ]}
+      >
+        <Paper className="score-picker" data-score-picker="" elevation={8}>
+          <div className="score-picker-names">
+            <span className="score-picker-fencer score-picker-fencer-active">
+              {openName}
+            </span>
+            <span className="score-picker-vs">vs</span>
+            <span className="score-picker-fencer">{opponentName}</span>
+          </div>
+          <div className="score-picker-scores" role="group" aria-label="Score">
+            {TOUCHES.map((score) => (
+              <button
+                key={score}
+                type="button"
+                className={selected === score ? "is-selected" : ""}
+                aria-pressed={selected === score}
+                onClick={() => handlePick(score)}
+              >
+                {score}
+              </button>
+            ))}
+          </div>
+          {draw && (
+            <p className="score-picker-note">
+              A draw is not allowed. Choose a different score.
+            </p>
+          )}
+          {canClear && (
+            <button
+              type="button"
+              className="score-picker-clear"
+              onClick={handleClear}
+            >
+              Clear bout
+            </button>
+          )}
+        </Paper>
+      </Popper>
+
+      {pending && (
         <Alert
           className="group-table-error"
-          severity="error"
+          severity={draw ? "error" : "info"}
           variant="outlined"
         >
-          Invalid or incomplete result values! Use the FIE notation: V for a
-          full-score victory, V4 for a victory short of 5 touches, D3 for a
-          defeat with 3 touches. A pre-filled D needs the loser&apos;s score
-          filled in.
+          {draw
+            ? "A draw is not allowed. These two scores stay editable until one fencer is ahead."
+            : "Finish this bout before editing another one."}
         </Alert>
       )}
     </>
   );
+}
+
+function cellTone(
+  text: string,
+  pending: PendingBout | null,
+  row: number,
+  col: number,
+): string {
+  if (pending && sameBout({ row, col }, pending)) {
+    const own = pending.scores[row];
+    const other = pending.scores[col];
+    if (own !== undefined && other !== undefined && own === other) {
+      return " is-draw";
+    }
+    if (own !== undefined && other === undefined) {
+      return " is-pending";
+    }
+  }
+  if (text.startsWith("V")) {
+    return " is-victory";
+  }
+  if (text.startsWith("D")) {
+    return " is-defeat";
+  }
+  return "";
 }
 
 export default EditableGroupTable;

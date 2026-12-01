@@ -145,6 +145,45 @@ describe("playoffSchema", () => {
     expect(result.success).toBe(true);
   });
 
+  it("accepts touch scores from 0 to 15", () => {
+    const result = playoffSchema.safeParse({
+      participants: [participant],
+      matches: [
+        {
+          id: 1,
+          round: 1,
+          slot: 0,
+          firstId: 1,
+          secondId: 2,
+          winnerId: 1,
+          firstScore: 15,
+          secondScore: 0,
+        },
+      ],
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects a touch score above 15", () => {
+    const result = playoffSchema.safeParse({
+      participants: [participant],
+      matches: [
+        {
+          id: 1,
+          round: 1,
+          slot: 0,
+          firstId: 1,
+          secondId: 2,
+          winnerId: 1,
+          firstScore: 16,
+        },
+      ],
+    });
+
+    expect(result.success).toBe(false);
+  });
+
   it("rejects a playoff match without a round", () => {
     const result = playoffSchema.safeParse({
       participants: [participant],

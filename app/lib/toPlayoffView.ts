@@ -42,13 +42,17 @@ export function toPlayoffView(playoff: Playoff): PlayoffView {
         seed: null,
         label: match.round === 1 ? "BYE" : "TBD",
         isWinner: false,
+        score: null,
       };
     }
+    const score =
+      participantId === match.firstId ? match.firstScore : match.secondScore;
     return {
       participantId,
       seed: seedById.get(participantId) || null,
       label: nameById.get(participantId) || "",
       isWinner: match.winnerId === participantId,
+      score: score ?? null,
     };
   }
 

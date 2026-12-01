@@ -15,6 +15,8 @@ export const storedParticipantSchema = participantSchema.extend({
   index: z.number().int().optional(),
 });
 
+export const participantsListSchema = z.array(storedParticipantSchema);
+
 export const matchSchema = z
   .object({
     firstId: z.number().int(),
@@ -50,6 +52,8 @@ export const groupsSchema = z.array(groupSchema);
 // PATCH body: any subset of a group; the id always comes from the URL
 export const groupPatchSchema = groupSchema.omit({ id: true }).partial();
 
+const touchScore = z.number().int().min(0).max(15);
+
 const playoffMatchSchema = z.object({
   id: z.number().int(),
   round: z.number().int().min(1),
@@ -57,6 +61,8 @@ const playoffMatchSchema = z.object({
   firstId: z.number().int().nullable(),
   secondId: z.number().int().nullable(),
   winnerId: z.number().int().nullable(),
+  firstScore: touchScore.optional(),
+  secondScore: touchScore.optional(),
 });
 
 export const playoffSchema = z.object({

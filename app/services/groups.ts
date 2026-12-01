@@ -1,31 +1,40 @@
 import { Group } from "../types/group";
-import { apiRequest } from "./apiRequest";
-
-const GROUPS_URL = "/api/groups";
+import { presentGroups } from "../lib/presentGroups";
+import {
+  loadTournament,
+  mutateTournament,
+  SyncStatus,
+} from "../lib/tournamentSync";
+import { replaceGroup, stripGroups } from "../lib/tournamentRecord";
 
 export async function getGroups(): Promise<Group[]> {
-  return apiRequest<Group[]>(GROUPS_URL);
+  const record = await loadTournament();
+  return presentGroups(record.groups, record.participants);
 }
 
 export async function getGroup(id: number): Promise<Group | null> {
-  return apiRequest<Group>(`${GROUPS_URL}/${id}`);
+  const groups = await getGroups();
+  return groups.find((group) => group.id === id) ?? null;
 }
 
-export async function postGroups(groups: Group[]): Promise<void> {
-  await apiRequest<void>(GROUPS_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(groups),
-  });
+export async function saveGeneratedGroups(
+  groups: Group[],
+): Promise<SyncStatus> {
+  return mutateTournament((current) => ({
+    ...current,
+    groups: stripGroups(groups),
+    playoff: null,
+    dirty: { ...current.dirty, groups: true, playoff: true },
+  }));
 }
 
 export async function updateGroup(
   groupId: number,
   groupData: Group,
-): Promise<Group | null> {
-  return apiRequest<Group>(`${GROUPS_URL}/${groupId}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(groupData),
-  });
+): Promise<SyncStatus> {
+  return mutateTournament((current) => ({
+    ...current,
+    groups: replaceGroup(current.groups, { ...groupData, id: groupId }),
+    dirty: { ...current.dirty, groups: true },
+  }));
 }

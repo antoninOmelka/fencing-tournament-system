@@ -205,4 +205,28 @@ describe("distributeIntoGroups", () => {
       expect(clubACount).toBe(3);
     });
   });
+
+  it("keeps unaffiliated fencers in ranking order among the clubs", () => {
+    const participants = [
+      makeParticipant(1, 1, ""),
+      makeParticipant(2, 2, "Sokol"),
+      makeParticipant(3, 3, ""),
+      makeParticipant(4, 4, "Dukla"),
+      makeParticipant(5, 5, "A"),
+      makeParticipant(6, 6, "B"),
+      makeParticipant(7, 7, "C"),
+      makeParticipant(8, 8, "D"),
+    ];
+
+    const groups = distributeIntoGroups(participants);
+
+    expect(
+      groups.map((group) =>
+        group.participants.map((participant) => participant.ranking),
+      ),
+    ).toEqual([
+      [1, 4, 5, 8],
+      [2, 3, 6, 7],
+    ]);
+  });
 });

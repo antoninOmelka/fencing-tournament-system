@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect } from "react";
 import { Modal, Box, Tooltip, TextField } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import SaveIcon from "@mui/icons-material/Save";
 
 import { StyledButton } from "@/app/styles/shared/buttons";
@@ -31,7 +32,7 @@ function EditParticipantModal({
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<ParticipantInputs>({
+  } = useForm<z.input<typeof participantSchema>, unknown, ParticipantInputs>({
     resolver: zodResolver(participantSchema),
   });
 
@@ -49,7 +50,7 @@ function EditParticipantModal({
       } else {
         reset({
           name: "",
-          year: undefined,
+          year: null,
           club: "",
           ranking: undefined,
         });
@@ -118,7 +119,7 @@ function EditParticipantModal({
           </Tooltip>
 
           <Tooltip
-            title={errors.club ? "Club must have length from 1 to 25" : ""}
+            title={errors.club ? "Club must be at most 25 characters" : ""}
             arrow
           >
             <TextField

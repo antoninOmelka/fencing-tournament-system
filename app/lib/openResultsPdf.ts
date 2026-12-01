@@ -24,7 +24,7 @@ export async function openResultsPdf(rows: ResultsTableRow[]): Promise<void> {
     body: rows.map((row) => [
       row.place,
       row.name,
-      row.year,
+      row.year ?? "",
       row.club,
       row.wins,
       row.winsRate,

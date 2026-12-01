@@ -47,8 +47,12 @@ export function distributeIntoGroups(participants: Participant[]): Group[] {
 
   const clubMap = new Map<string, Participant[]>();
   for (const participant of sortedParticipants) {
-    if (!clubMap.has(participant.club)) clubMap.set(participant.club, []);
-    clubMap.get(participant.club)!.push(participant);
+    // A blank club is not a club. Sharing one bucket would pull every
+    // unaffiliated fencer into a single block and treat them as teammates.
+    const club = participant.club.trim();
+    const key = club.length > 0 ? club : `\0${participant.id}`;
+    if (!clubMap.has(key)) clubMap.set(key, []);
+    clubMap.get(key)!.push(participant);
   }
 
   // Snake distribution: 1,2,3 → groups 1,2,3, then 4,5,6 → groups 3,2,1.

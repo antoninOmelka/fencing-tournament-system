@@ -50,6 +50,8 @@ export function propagatePlayoffWinners(
         match.firstId = firstId;
         match.secondId = secondId;
         match.winnerId = null;
+        delete match.firstScore;
+        delete match.secondScore;
       }
     }
   }

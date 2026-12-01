@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Group } from "../types/group";
 import { getGroup, updateGroup } from "../services/groups";
+import { reportSave } from "../lib/reportSave";
 import { useSnackbar } from "./useSnackbar";
 
 export function useGroup(groupId: number | null) {
@@ -43,9 +44,9 @@ export function useGroup(groupId: number | null) {
 
     try {
       setIsSaving(true);
-      await updateGroup(group.id, group);
+      const status = await updateGroup(group.id, group);
       setSavedGroup(group);
-      showSnackbar("Group results saved", "success");
+      reportSave(showSnackbar, "Group results saved", status);
     } catch (error) {
       console.error("Failed to save group:", error);
       showSnackbar("Failed to save group results", "error");

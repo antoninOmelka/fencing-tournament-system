@@ -1,24 +1,33 @@
 import { Participant } from "../types/participant";
-import { apiRequest } from "./apiRequest";
-
-const PARTICIPANTS_URL = "/api/participants";
+import {
+  loadTournament,
+  mutateTournament,
+  SyncStatus,
+} from "../lib/tournamentSync";
+import { removeParticipant, upsertParticipant } from "../lib/tournamentRecord";
 
 export async function getParticipants(): Promise<Participant[]> {
-  return apiRequest<Participant[]>(PARTICIPANTS_URL);
+  const record = await loadTournament();
+  return record.participants;
 }
 
 export async function updateParticipant(
   participant: Participant,
-): Promise<void> {
-  await apiRequest<void>(`${PARTICIPANTS_URL}/${participant.id}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(participant),
-  });
+): Promise<SyncStatus> {
+  return mutateTournament((current) => ({
+    ...current,
+    participants: upsertParticipant(current.participants, participant),
+    dirty: { ...current.dirty, participants: true },
+  }));
 }
 
-export async function deleteParticipant(participantId: string): Promise<void> {
-  await apiRequest<void>(`${PARTICIPANTS_URL}/${participantId}`, {
-    method: "DELETE",
-  });
+export async function deleteParticipant(
+  participantId: string,
+): Promise<SyncStatus> {
+  const id = Number(participantId);
+  return mutateTournament((current) => ({
+    ...current,
+    participants: removeParticipant(current.participants, id),
+    dirty: { ...current.dirty, participants: true },
+  }));
 }

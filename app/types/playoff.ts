@@ -7,6 +7,8 @@ export interface PlayoffMatch {
   firstId: number | null; // null = bye (round 1) or not yet known winner
   secondId: number | null;
   winnerId: number | null;
+  firstScore?: number; // touches scored by firstId, 0–15
+  secondScore?: number;
 }
 
 export interface Playoff {

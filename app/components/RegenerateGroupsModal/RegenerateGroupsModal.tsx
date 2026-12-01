@@ -45,10 +45,9 @@ function RegenerateGroupsModal({
           Regenerate Groups
         </StyledDialogTitle>
 
-        <StyledDialogText>
-          Are you sure you want to generate new groups? All entered group
-          results, the overall results and the playoff bracket will be
-          discarded. This cannot be undone.
+        <StyledDialogText id="regenerate-groups-modal-description">
+          Are you sure you want to discard the current groups? All recorded
+          group results and the playoff will be lost.
         </StyledDialogText>
 
         <Box sx={{ mt: 5, display: "flex", justifyContent: "space-between" }}>

@@ -31,8 +31,7 @@ export async function openPlayoffPdf(view: PlayoffView): Promise<void> {
   const pageHeight = doc.internal.pageSize.getHeight();
   const { rounds } = view;
   const columnWidth =
-    (pageWidth - 2 * MARGIN - COLUMN_GAP * (rounds.length - 1)) /
-    rounds.length;
+    (pageWidth - 2 * MARGIN - COLUMN_GAP * (rounds.length - 1)) / rounds.length;
 
   // vertical center of every match box: the first round is spread evenly,
   // each later match sits between the two matches feeding it
@@ -56,9 +55,24 @@ export async function openPlayoffPdf(view: PlayoffView): Promise<void> {
     }
   });
 
-  function drawSide(side: PlayoffSideView, x: number, y: number): void {
-    if (side.isWinner) {
-      doc.setFillColor(225, 225, 225);
+  function drawSide(
+    side: PlayoffSideView,
+    other: PlayoffSideView,
+    x: number,
+    y: number,
+  ): void {
+    const bothScored =
+      side.participantId !== null &&
+      other.participantId !== null &&
+      side.score !== null &&
+      other.score !== null &&
+      side.score !== other.score;
+    const byeWinner = side.isWinner && other.participantId === null;
+    if ((bothScored && side.score! > other.score!) || byeWinner) {
+      doc.setFillColor(241, 248, 241);
+      doc.rect(x, y, columnWidth, SIDE_HEIGHT, "FD");
+    } else if (bothScored && side.score! < other.score!) {
+      doc.setFillColor(255, 245, 245);
       doc.rect(x, y, columnWidth, SIDE_HEIGHT, "FD");
     } else {
       doc.rect(x, y, columnWidth, SIDE_HEIGHT);
@@ -66,17 +80,26 @@ export async function openPlayoffPdf(view: PlayoffView): Promise<void> {
 
     doc.setFontSize(9);
     const textY = y + SIDE_HEIGHT / 2;
+    const scoreWidth = side.score === null ? 0 : 8;
     if (side.seed !== null) {
       doc.setTextColor(120);
       doc.text(String(side.seed), x + 2, textY, { baseline: "middle" });
     }
     doc.setTextColor(side.participantId === null ? 150 : 0);
     doc.text(
-      truncate(doc, side.label, columnWidth - SEED_WIDTH - 4),
+      truncate(doc, side.label, columnWidth - SEED_WIDTH - scoreWidth - 4),
       x + 2 + SEED_WIDTH,
       textY,
       { baseline: "middle" },
     );
+    if (side.score !== null) {
+      doc.setFont("helvetica", "bold");
+      doc.text(String(side.score), x + columnWidth - 1.5, textY, {
+        align: "right",
+        baseline: "middle",
+      });
+      doc.setFont("helvetica", "normal");
+    }
     doc.setTextColor(0);
   }
 
@@ -89,14 +112,13 @@ export async function openPlayoffPdf(view: PlayoffView): Promise<void> {
 
     round.matches.forEach((match, matchIndex) => {
       const center = centersByRound[roundIndex][matchIndex];
-      drawSide(match.first, x, center - SIDE_HEIGHT);
-      drawSide(match.second, x, center);
+      drawSide(match.first, match.second, x, center - SIDE_HEIGHT);
+      drawSide(match.second, match.first, x, center);
 
       // elbow connector into the match this one feeds
       if (roundIndex < rounds.length - 1) {
-        const nextCenter = centersByRound[roundIndex + 1][
-          Math.floor(matchIndex / 2)
-        ];
+        const nextCenter =
+          centersByRound[roundIndex + 1][Math.floor(matchIndex / 2)];
         const boxEnd = x + columnWidth;
         const midX = boxEnd + COLUMN_GAP / 2;
         doc.line(boxEnd, center, midX, center);

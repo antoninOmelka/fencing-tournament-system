@@ -24,6 +24,9 @@ function Navbar() {
 
   return (
     <nav className="navbar">
+      <Link href="/" className="navbar-logo">
+        ⚔️ DuelBoard
+      </Link>
       <ul>
         {NAV_LINKS.map((link) => (
           <li key={link.href}>

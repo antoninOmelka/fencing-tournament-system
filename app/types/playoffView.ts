@@ -3,6 +3,7 @@ export type PlayoffSideView = {
   seed: number | null;
   label: string;
   isWinner: boolean;
+  score: number | null;
 };
 
 export type PlayoffMatchView = {
@@ -26,6 +27,6 @@ export type PlayoffStandingRow = {
   id: number;
   place: number;
   name: string;
-  year: number;
+  year: number | null;
   club: string;
 };

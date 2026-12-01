@@ -13,6 +13,9 @@ export function setPlayoffWinner(
   if (match.firstId !== winnerId && match.secondId !== winnerId) {
     return playoff;
   }
+  if (match.winnerId === winnerId) {
+    return playoff;
+  }
 
   const matches = playoff.matches.map((item) =>
     item.id === matchId ? { ...item, winnerId } : item,
