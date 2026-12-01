@@ -31,26 +31,21 @@ function GroupTablesView() {
   const [regenerateModalOpen, setRegenerateModalOpen] = useState(false);
   const [missingFields, setMissingFields] =
     useState<MissingParticipantFields | null>(null);
+  // Set once the user has already agreed to discard, so the missing-details
+  // question does not ask about discarding a second time.
+  const [discardAccepted, setDiscardAccepted] = useState(false);
+  const groupsComplete = areGroupsComplete(groups);
 
   if (isLoading) {
     return <Loading />;
   }
 
-  function continueGenerate(): void {
-    // Regenerating discards entered results — ask first; the initial
-    // generation has nothing to lose
-    if (groups.length === 0) {
-      void generateGroups();
-    } else {
-      setRegenerateModalOpen(true);
-    }
-  }
-
-  async function handleGenerateClick(): Promise<void> {
+  async function checkMissingFields(alreadyDiscarded: boolean): Promise<void> {
     try {
       const participants = await getParticipants();
       const missing = countMissingParticipantFields(participants);
       if (missing.missingYear > 0 || missing.missingClub > 0) {
+        setDiscardAccepted(alreadyDiscarded || groups.length === 0);
         setMissingFields(missing);
         return;
       }
@@ -59,7 +54,35 @@ function GroupTablesView() {
       showSnackbar("Failed to load participants", "error");
       return;
     }
-    continueGenerate();
+    if (alreadyDiscarded || groups.length === 0) {
+      await generateGroups();
+      return;
+    }
+    setRegenerateModalOpen(true);
+  }
+
+  function handleGenerateClick(): void {
+    if (groupsComplete) {
+      setRegenerateModalOpen(true);
+      return;
+    }
+    void checkMissingFields(false);
+  }
+
+  async function confirmDiscard(): Promise<void> {
+    if (groupsComplete) {
+      await checkMissingFields(true);
+      return;
+    }
+    await generateGroups();
+  }
+
+  function confirmMissingFields(): void {
+    if (discardAccepted) {
+      void generateGroups();
+      return;
+    }
+    setRegenerateModalOpen(true);
   }
 
   async function handlePrint(): Promise<void> {
@@ -69,8 +92,6 @@ function GroupTablesView() {
       console.error("Failed to generate PDF:", error);
     }
   }
-
-  const groupsComplete = areGroupsComplete(groups);
 
   return (
     <>
@@ -128,12 +149,12 @@ function GroupTablesView() {
           missingFields ? missingParticipantFieldsMessage(missingFields) : ""
         }
         onClose={() => setMissingFields(null)}
-        onConfirm={continueGenerate}
+        onConfirm={confirmMissingFields}
       />
       <RegenerateGroupsModal
         open={regenerateModalOpen}
         onClose={() => setRegenerateModalOpen(false)}
-        onConfirm={generateGroups}
+        onConfirm={confirmDiscard}
       />
     </>
   );

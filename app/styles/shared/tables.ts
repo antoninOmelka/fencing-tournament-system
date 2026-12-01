@@ -32,14 +32,16 @@ const TOTAL_WIDTH = Object.values(CELL_WIDTHS).reduce(
 export const StyledTableContainer = styled(TableContainer, {
   shouldForwardProp: (prop) => prop !== "component",
 })<{ component?: React.ElementType }>(({ theme }) => ({
-  width: `${TOTAL_WIDTH}px`,
+  width: "100%",
+  maxWidth: `${TOTAL_WIDTH}px`,
   margin: "auto",
   marginBottom: theme.spacing(3),
   boxShadow: theme.shadows[3],
 }));
 
 export const StyledTableActions = styled("div")({
-  width: `${TOTAL_WIDTH}px`,
+  width: "100%",
+  maxWidth: `${TOTAL_WIDTH}px`,
   margin: "auto",
   display: "flex",
   justifyContent: "flex-end",

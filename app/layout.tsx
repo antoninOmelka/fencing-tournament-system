@@ -2,7 +2,6 @@ import "./styles/global/global.css";
 
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
 import Navbar from "./components/Navbar/Navbar";
 import PwaSetup from "./components/PwaSetup/PwaSetup";
 import SnackbarProvider from "./components/SnackbarProvider/SnackbarProvider";
@@ -52,11 +51,6 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <header className="header-container">
-          <Link href="/">
-            <h1 className="header-logo">⚔️ DuelBoard</h1>
-          </Link>
-        </header>
         <Navbar />
         <PwaSetup />
         <main>

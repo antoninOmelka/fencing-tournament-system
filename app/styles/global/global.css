@@ -32,6 +32,7 @@ a {
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --navbar-height: 64px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -45,56 +46,76 @@ body {
   color: var(--foreground);
   background: var(--background);
   font-family: Arial, Helvetica, sans-serif;
-}
-
-.header-container {
-  height: 80px;
-  background-color: #333;
-  display: flex;
-  align-items: center;
-  padding: 0 55px;
-  gap: 16px;
-}
-
-.header-logo {
-  color: white;
-  font-size: 32px;
-  font-weight: bold;
-  letter-spacing: -0.5px;
+  padding-top: var(--navbar-height);
 }
 
 .navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: stretch;
+  height: var(--navbar-height);
+  padding: 0 28px;
+  gap: 8px;
   background-color: #000;
-  padding: 16px 48px;
-  height: 60px;
+}
+
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: white;
+  font-size: 26px;
+  font-weight: bold;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+  padding: 0 12px 0 4px;
+}
+
+.navbar-logo:hover {
+  color: white;
+  background-color: transparent;
 }
 
 .navbar ul {
   display: flex;
+  align-items: stretch;
   list-style: none;
-  gap: 48px;
+  gap: 8px;
   margin: 0;
   padding: 0;
+  min-width: 0;
 }
 
-.navbar a {
+.navbar li {
+  display: flex;
+  align-items: stretch;
+}
+
+.navbar ul a {
+  display: flex;
+  align-items: center;
   color: white;
   text-decoration: none;
   font-size: 18px;
   font-weight: 500;
+  white-space: nowrap;
+  padding: 0 14px;
   transition:
     color 0.3s ease,
     background-color 0.3s ease;
-  padding: 15px 10px;
 }
 
-.navbar a:hover {
+.navbar ul a:hover {
   color: #000;
   background-color: #f4f4f4;
 }
 
 /* current page tab — underline hugging the text, not the padded box */
-.navbar a.active {
+.navbar ul a.active {
   text-decoration: underline;
   text-decoration-thickness: 3px;
   text-underline-offset: 8px;
@@ -113,11 +134,20 @@ body {
 main {
   background-color: #f4f4f4;
   color: #333;
-  min-height: calc(100vh - 140px);
+  width: 100%;
+  max-width: 100%;
+  min-height: calc(100vh - var(--navbar-height) - 80px);
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   align-items: center;
+}
+
+/* flex items default to min-width: auto, so a wide table would stretch the
+   whole page — including the navbar — instead of scrolling on its own */
+main > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .page-container {
@@ -211,9 +241,18 @@ main {
   /* grow with the table content (e.g. 7-member groups with stat columns),
      but never past the viewport — the table container scrolls instead */
   width: fit-content;
-  min-width: 1000px;
+  min-width: min(1000px, 100%);
   max-width: 100%;
   margin-bottom: 30px;
+}
+
+/* single-table pages: size to the table on a wide screen, and scroll inside
+   the card when the viewport is narrower (tablet landscape) */
+.table-card.group-table {
+  width: max-content;
+  min-width: min(1000px, 100%);
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 /* single-table pages: no wrapping box — the table itself is the card,
@@ -231,6 +270,20 @@ main {
   padding: 10px 30px 20px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
   margin-bottom: 40px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  /* clip anything that escapes the inner scroller so the page itself
+     does not grow sideways */
+  overflow-x: hidden;
+}
+
+.group-card > .MuiTableContainer-root,
+.group-card > .playoff-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
 }
 
 .group-table-error {
@@ -248,6 +301,18 @@ main {
 }
 
 .groups-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.groups-container > div {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -614,7 +679,7 @@ main {
   justify-content: center;
   align-items: center;
   position: absolute;
-  top: 120px;
+  top: var(--navbar-height);
   left: 0;
   right: 0;
   bottom: 0;
@@ -782,4 +847,119 @@ main {
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* Tablet landscape (and anything up to a small laptop): keep the navbar on
+   one even row and stop page chrome from sitting under a sideways scroll. */
+@media (max-width: 1366px) {
+  :root {
+    --navbar-height: 56px;
+  }
+
+  .navbar {
+    padding: 0 12px;
+    gap: 4px;
+  }
+
+  .navbar-logo {
+    font-size: 22px;
+    padding-right: 8px;
+  }
+
+  .navbar ul {
+    flex: 1;
+    justify-content: space-between;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .navbar ul::-webkit-scrollbar {
+    display: none;
+  }
+
+  .navbar ul a {
+    font-size: 16px;
+    padding: 0 8px;
+  }
+
+  .navbar ul a.active {
+    text-underline-offset: 6px;
+  }
+
+  .secondary-actions-container {
+    align-items: flex-start;
+    padding: 14px 16px;
+    gap: 8px 12px;
+  }
+
+  .page-title {
+    font-size: 24px;
+    line-height: 40px;
+  }
+
+  .page-actions {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .secondary-actions-container .MuiButton-root {
+    margin-top: 0;
+    margin-bottom: 0;
+    height: auto;
+    min-height: 40px;
+  }
+
+  .page-header-row {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .playoff-setup {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px 12px;
+    min-width: 0;
+  }
+
+  .group-card.group-table {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .match-list {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    margin-left: 0;
+    margin-top: 16px;
+  }
+
+  .playoff-container {
+    padding: 0 0 24px;
+    gap: 28px;
+  }
+
+  /* participants table is 1060px; the actions column can give up a little
+     so the whole table fits a 1024px tablet without a sideways scroll */
+  .table-card .MuiTableCell-root.actions {
+    width: 150px;
+    min-width: 150px;
+    max-width: 150px;
+  }
+}
+
+/* A group matrix is only a few pixels wider than a 1024px tablet. Narrow the
+   bout cells just enough that the editor does not grow a sideways scrollbar. */
+@media (max-width: 1100px) {
+  .group-card {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .group-table .MuiTableCell-root.result {
+    width: 84px;
+    min-width: 84px;
+    max-width: 84px;
+  }
 }
