@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { Group } from "../types/group";
-import { getGroups, postGroups } from "../services/groups";
+import { getGroups, saveGeneratedGroups } from "../services/groups";
 import { getParticipants } from "../services/participants";
-import { deletePlayoff } from "../services/playoff";
 import { distributeIntoGroups } from "../lib/distributeIntoGroups";
+import { reportSave } from "../lib/reportSave";
 import { useSnackbar } from "./useSnackbar";
 
 export function useGroups() {
@@ -37,12 +37,11 @@ export function useGroups() {
       if (participants.length === 0) return;
 
       const newGroups = distributeIntoGroups(participants);
-      // Write the new groups first — deleting the playoff before the write
-      // succeeds could destroy tournament data with nothing to replace it.
-      await postGroups(newGroups);
-      await deletePlayoff();
+      // Groups and the cleared playoff land in one local write, so a dropped
+      // connection cannot leave a new draw beside the previous bracket.
+      const status = await saveGeneratedGroups(newGroups);
       setGroups(newGroups);
-      showSnackbar("Groups generated", "success");
+      reportSave(showSnackbar, "Groups generated", status);
     } catch (error) {
       console.error("Failed to generate groups:", error);
       showSnackbar("Failed to generate groups", "error");

@@ -5,6 +5,7 @@ import { Participant } from "../types/participant";
 import { Playoff } from "../types/playoff";
 import { deletePlayoff, getPlayoff, postPlayoff } from "../services/playoff";
 import { generatePlayoff } from "../lib/generatePlayoff";
+import { reportSave } from "../lib/reportSave";
 import { setPlayoffWinner } from "../lib/setPlayoffWinner";
 import { useSnackbar } from "./useSnackbar";
 
@@ -36,9 +37,9 @@ export function usePlayoff() {
     try {
       setIsSaving(true);
       const newPlayoff = generatePlayoff(seededParticipants);
-      await postPlayoff(newPlayoff);
+      const status = await postPlayoff(newPlayoff);
       setPlayoff(newPlayoff);
-      showSnackbar("Playoff generated", "success");
+      reportSave(showSnackbar, "Playoff generated", status);
     } catch (error) {
       console.error("Failed to create playoff:", error);
       showSnackbar("Failed to generate playoff", "error");
@@ -55,9 +56,9 @@ export function usePlayoff() {
 
     try {
       setIsSaving(true);
-      await postPlayoff(updated);
+      const status = await postPlayoff(updated);
       setPlayoff(updated);
-      showSnackbar("Match result saved", "success");
+      reportSave(showSnackbar, "Match result saved", status);
     } catch (error) {
       console.error("Failed to save playoff winner:", error);
       showSnackbar("Failed to save match result", "error");
@@ -69,9 +70,9 @@ export function usePlayoff() {
   async function removePlayoff(): Promise<void> {
     try {
       setIsSaving(true);
-      await deletePlayoff();
+      const status = await deletePlayoff();
       setPlayoff(null);
-      showSnackbar("Playoff deleted", "success");
+      reportSave(showSnackbar, "Playoff deleted", status);
     } catch (error) {
       console.error("Failed to delete playoff:", error);
       showSnackbar("Failed to delete playoff", "error");

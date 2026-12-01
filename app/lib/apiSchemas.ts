@@ -15,6 +15,8 @@ export const storedParticipantSchema = participantSchema.extend({
   index: z.number().int().optional(),
 });
 
+export const participantsListSchema = z.array(storedParticipantSchema);
+
 export const matchSchema = z
   .object({
     firstId: z.number().int(),

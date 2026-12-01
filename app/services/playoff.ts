@@ -1,20 +1,28 @@
 import { Playoff } from "../types/playoff";
-import { apiRequest } from "./apiRequest";
-
-const PLAYOFF_URL = "/api/playoff";
+import { presentPlayoff } from "../lib/presentGroups";
+import {
+  loadTournament,
+  mutateTournament,
+  SyncStatus,
+} from "../lib/tournamentSync";
 
 export async function getPlayoff(): Promise<Playoff | null> {
-  return apiRequest<Playoff | null>(PLAYOFF_URL);
+  const record = await loadTournament();
+  return presentPlayoff(record.playoff, record.participants);
 }
 
-export async function postPlayoff(playoff: Playoff): Promise<void> {
-  await apiRequest<void>(PLAYOFF_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(playoff),
-  });
+export async function postPlayoff(playoff: Playoff): Promise<SyncStatus> {
+  return mutateTournament((current) => ({
+    ...current,
+    playoff,
+    dirty: { ...current.dirty, playoff: true },
+  }));
 }
 
-export async function deletePlayoff(): Promise<void> {
-  await apiRequest<void>(PLAYOFF_URL, { method: "DELETE" });
+export async function deletePlayoff(): Promise<SyncStatus> {
+  return mutateTournament((current) => ({
+    ...current,
+    playoff: null,
+    dirty: { ...current.dirty, playoff: true },
+  }));
 }
