@@ -11,7 +11,7 @@ export async function openPlayoffResultsPdf(
     startY: 20,
     styles: { font: PDF_FONT },
     head: [["Place", "Name", "Year", "Club"]],
-    body: rows.map((row) => [row.place, row.name, row.year, row.club]),
+    body: rows.map((row) => [row.place, row.name, row.year ?? "", row.club]),
   });
   window.open(doc.output("bloburl"), "_blank");
 }

@@ -1,6 +1,6 @@
 export type ParticipantInputs = {
   name: string;
-  year: number;
+  year: number | null;
   club: string;
   ranking: number;
 };

@@ -9,27 +9,54 @@ import RegenerateGroupsModal from "../components/RegenerateGroupsModal/Regenerat
 import { StyledButton } from "../styles/shared/buttons";
 import { toGroupTableView } from "../lib/toGroupTableView";
 import { openGroupsPdf } from "../lib/openGroupsPdf";
+import MissingFieldsModal from "../components/MissingFieldsModal/MissingFieldsModal";
 import { useGroups } from "../hooks/useGroups";
+import { useSnackbar } from "../hooks/useSnackbar";
+import {
+  countMissingParticipantFields,
+  missingParticipantFieldsMessage,
+  MissingParticipantFields,
+} from "../lib/missingParticipantFields";
+import { getParticipants } from "../services/participants";
 import GroupsIcon from "@mui/icons-material/Groups";
 import PrintIcon from "@mui/icons-material/Print";
 import { CircularProgress } from "@mui/material";
 
 function GroupTablesView() {
   const { groups, isLoading, isSaving, generateGroups } = useGroups();
+  const { showSnackbar } = useSnackbar();
   const [regenerateModalOpen, setRegenerateModalOpen] = useState(false);
+  const [missingFields, setMissingFields] =
+    useState<MissingParticipantFields | null>(null);
 
   if (isLoading) {
     return <Loading />;
   }
 
-  function handleGenerateClick(): void {
+  function continueGenerate(): void {
     // Regenerating discards entered results — ask first; the initial
     // generation has nothing to lose
     if (groups.length === 0) {
-      generateGroups();
+      void generateGroups();
     } else {
       setRegenerateModalOpen(true);
     }
+  }
+
+  async function handleGenerateClick(): Promise<void> {
+    try {
+      const participants = await getParticipants();
+      const missing = countMissingParticipantFields(participants);
+      if (missing.missingYear > 0 || missing.missingClub > 0) {
+        setMissingFields(missing);
+        return;
+      }
+    } catch (error) {
+      console.error(error);
+      showSnackbar("Failed to load participants", "error");
+      return;
+    }
+    continueGenerate();
   }
 
   async function handlePrint(): Promise<void> {
@@ -78,6 +105,14 @@ function GroupTablesView() {
         </div>
       </div>
 
+      <MissingFieldsModal
+        open={missingFields !== null}
+        message={
+          missingFields ? missingParticipantFieldsMessage(missingFields) : ""
+        }
+        onClose={() => setMissingFields(null)}
+        onConfirm={continueGenerate}
+      />
       <RegenerateGroupsModal
         open={regenerateModalOpen}
         onClose={() => setRegenerateModalOpen(false)}

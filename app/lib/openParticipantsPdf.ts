@@ -12,7 +12,7 @@ export async function openParticipantsPdf(
     body: rows.map((row, index) => [
       index + 1,
       row.name,
-      row.year,
+      row.year ?? "",
       row.club,
       row.ranking,
     ]),

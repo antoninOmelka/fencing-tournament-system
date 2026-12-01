@@ -2,7 +2,7 @@ export type ResultsTableRow = {
   id: number;
   place: number;
   name: string;
-  year: number;
+  year: number | null;
   club: string;
   wins: number;
   winsRate: string;

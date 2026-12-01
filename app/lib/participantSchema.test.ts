@@ -13,6 +13,20 @@ describe("participantSchema", () => {
     expect(participantSchema.safeParse(validParticipant).success).toBe(true);
   });
 
+  it("accepts a missing year and an empty club", () => {
+    const result = participantSchema.safeParse({
+      ...validParticipant,
+      year: "",
+      club: "  ",
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.year).toBeNull();
+      expect(result.data.club).toBe("");
+    }
+  });
+
   it("coerces numeric strings for year and ranking", () => {
     const result = participantSchema.safeParse({
       ...validParticipant,
@@ -45,7 +59,7 @@ describe("participantSchema", () => {
   it.each([
     ["empty name", { name: "" }],
     ["name over 25 characters", { name: "X".repeat(26) }],
-    ["empty club", { club: "" }],
+    ["club over 25 characters", { club: "X".repeat(26) }],
     ["year before 1900", { year: 1899 }],
     ["year after current year", { year: maxParticipantYear + 1 }],
     ["non-integer year", { year: 2000.5 }],
