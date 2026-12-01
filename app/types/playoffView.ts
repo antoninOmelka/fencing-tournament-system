@@ -3,6 +3,7 @@ export type PlayoffSideView = {
   seed: number | null;
   label: string;
   isWinner: boolean;
+  score: number | null;
 };
 
 export type PlayoffMatchView = {

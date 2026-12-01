@@ -25,7 +25,7 @@ function EditableGroupTableView() {
 
   // warn before the tab is closed or reloaded with unsaved results
   useEffect(() => {
-    if (!isDirty) {
+    if (!isDirty && isValid) {
       return;
     }
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -34,7 +34,7 @@ function EditableGroupTableView() {
     };
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [isDirty]);
+  }, [isDirty, isValid]);
 
   if (isLoading) {
     return <Loading />;
@@ -51,7 +51,7 @@ function EditableGroupTableView() {
           className="back-link"
           href={"/groups"}
           onClick={(event) => {
-            if (isDirty) {
+            if (isDirty || !isValid) {
               event.preventDefault();
               setLeaveModalOpen(true);
             }

@@ -25,7 +25,7 @@ function PlayoffView() {
     isLoading,
     isSaving,
     createPlayoff,
-    markWinner,
+    setScore,
     removePlayoff,
   } = usePlayoff();
 
@@ -133,10 +133,7 @@ function PlayoffView() {
         </div>
       </div>
       <div className="group-card">
-        <PlayoffBracket
-          view={toPlayoffView(playoff)}
-          onWinnerClick={isSaving ? undefined : markWinner}
-        />
+        <PlayoffBracket view={toPlayoffView(playoff)} onScore={setScore} />
       </div>
 
       <RegeneratePlayoffModal

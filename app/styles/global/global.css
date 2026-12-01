@@ -241,12 +241,7 @@ main {
   min-width: 100%;
 }
 
-.group-table-empty-cell {
-  background-color: black;
-}
-
-/* diagonal cell in the readonly group table — matches the blacked-out
-   text field in the editable group table */
+/* diagonal cell in the group tables */
 .group-table-diagonal {
   background-color: black;
   height: 40px;
@@ -397,14 +392,16 @@ main {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
+  min-height: 48px;
+  padding: 12px;
   border: none;
   background: none;
   width: 100%;
-  font-size: 14px;
+  font-size: 16px;
   font-family: inherit;
   color: inherit;
   text-align: left;
+  touch-action: manipulation;
 }
 
 .playoff-side + .playoff-side {
@@ -420,8 +417,30 @@ main {
 }
 
 .playoff-side.winner {
-  background-color: #e3f2fd;
-  font-weight: bold;
+  background-color: #f1f8f1;
+  color: #1b5e20;
+  font-weight: 700;
+}
+
+.playoff-side.winner.selectable:hover {
+  background-color: #e8f5e9;
+}
+
+.playoff-side.loser {
+  background-color: #fff5f5;
+  color: #b71c1c;
+}
+
+.playoff-side.loser.selectable:hover {
+  background-color: #ffebee;
+}
+
+.playoff-side.is-open {
+  box-shadow: inset 0 0 0 2px #0d47a1;
+}
+
+.playoff-side:disabled {
+  opacity: 1;
 }
 
 .playoff-side.placeholder {
@@ -433,6 +452,108 @@ main {
   color: #777;
   font-size: 12px;
   min-width: 18px;
+}
+
+.playoff-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.playoff-score {
+  margin-left: auto;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.playoff-score-picker {
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
+  padding: 14px;
+}
+
+.playoff-score-names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.playoff-score-fencer {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.playoff-score-fencer-active {
+  background: #111;
+  color: #fff;
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.playoff-score-vs {
+  color: #777;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.playoff-score-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.playoff-score-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.playoff-score-row button {
+  flex: 1 1 0;
+  max-width: 48px;
+  height: 44px;
+  border: 2px solid #d0d0d0;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.playoff-score-row button.is-selected {
+  background: #111;
+  color: #fff;
+  border-color: #111;
+}
+
+.playoff-score-row button:focus-visible {
+  outline: 3px solid #0d47a1;
+  outline-offset: 2px;
+}
+
+.playoff-score-note {
+  margin: 12px 0 0;
+  color: #b71c1c;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
 }
 
 .playoff-standings-title {
@@ -452,4 +573,166 @@ main {
   bottom: 0;
   color: var(--foreground);
   font-size: 24px;
+}
+
+.result-cell-button,
+.score-picker-scores button,
+.score-picker-clear {
+  font-family: inherit;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.result-cell-button {
+  position: absolute;
+  inset: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #d0d0d0;
+  border-radius: 8px;
+  background: #fff;
+  color: #222;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  padding: 0;
+}
+
+.result-cell-button.is-victory {
+  color: #1b5e20;
+  border-color: #c8e6c9;
+  background: #f1f8f1;
+}
+
+.result-cell-button.is-defeat {
+  color: #b71c1c;
+  border-color: #ffcdd2;
+  background: #fff5f5;
+}
+
+.result-cell-button.is-pending {
+  color: #0d47a1;
+  border-color: #90caf9;
+  background: #e3f2fd;
+}
+
+.result-cell-button.is-draw {
+  color: #b71c1c;
+  border-color: #e53935;
+  background: #ffebee;
+}
+
+.result-cell-button.is-open {
+  border-color: #0d47a1;
+  border-width: 3px;
+}
+
+.result-cell-button.is-pair:not(.is-open) {
+  border-color: #64b5f6;
+}
+
+.result-cell-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.result-cell-button:focus-visible,
+.score-picker-scores button:focus-visible,
+.score-picker-clear:focus-visible {
+  outline: 3px solid #0d47a1;
+  outline-offset: 2px;
+}
+
+.score-picker {
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
+  padding: 16px;
+}
+
+.score-picker-names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 10px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.score-picker-fencer {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.score-picker-fencer-active {
+  background: #111;
+  color: #fff;
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.score-picker-vs {
+  color: #777;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.score-picker-scores {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.score-picker-scores button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 64px;
+  border: 2px solid #d0d0d0;
+  border-radius: 10px;
+  background: #fff;
+  color: #111;
+  font-size: 24px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.score-picker-scores button.is-selected {
+  background: #111;
+  color: #fff;
+  border-color: #111;
+}
+
+.score-picker-scores button:active {
+  transform: scale(0.96);
+}
+
+.score-picker-note {
+  margin: 12px 0 0;
+  color: #b71c1c;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.score-picker-clear {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-top: 12px;
+  border: 2px solid #d0d0d0;
+  border-radius: 10px;
+  background: #fff;
+  color: #333;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
 }

@@ -78,6 +78,14 @@ describe("setPlayoffWinner", () => {
     expect(findMatch(playoff, 2, 1).secondId).toBe(3);
   });
 
+  it("returns the same playoff when the winner is already set", () => {
+    let playoff = generatePlayoff(makeSeededField(4));
+    const semifinal = findMatch(playoff, 1, 0);
+    playoff = setPlayoffWinner(playoff, semifinal.id, 4);
+
+    expect(setPlayoffWinner(playoff, semifinal.id, 4)).toBe(playoff);
+  });
+
   it("ignores a winner who is not part of the match", () => {
     const playoff = generatePlayoff(makeSeededField(4));
     const match = findMatch(playoff, 1, 0); // 1 vs 4

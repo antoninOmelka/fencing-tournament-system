@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Participant } from "../types/participant";
 import { generatePlayoff } from "./generatePlayoff";
 import { setPlayoffWinner } from "./setPlayoffWinner";
+import { setPlayoffScore } from "./setPlayoffScore";
 import { toPlayoffView } from "./toPlayoffView";
 
 function makeSeededField(count: number): Participant[] {
@@ -60,5 +61,26 @@ describe("toPlayoffView", () => {
     expect(view.rounds[0].matches[0].isDecided).toBe(true);
     expect(view.rounds[0].matches[0].first.isWinner).toBe(false);
     expect(view.rounds[0].matches[0].second.isWinner).toBe(true);
+  });
+
+  it("shows each fencer's touches on their side of the match", () => {
+    let playoff = generatePlayoff(makeSeededField(2));
+    const match = playoff.matches[0];
+    playoff = setPlayoffWinner(playoff, match.id, 2);
+    playoff = setPlayoffScore(playoff, match.id, 2, 15);
+    playoff = setPlayoffScore(playoff, match.id, 1, 9);
+
+    const view = toPlayoffView(playoff);
+
+    expect(view.rounds[0].matches[0].first).toMatchObject({
+      label: "P1",
+      isWinner: false,
+      score: 9,
+    });
+    expect(view.rounds[0].matches[0].second).toMatchObject({
+      label: "P2",
+      isWinner: true,
+      score: 15,
+    });
   });
 });
