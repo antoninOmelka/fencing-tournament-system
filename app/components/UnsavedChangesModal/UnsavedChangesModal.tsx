@@ -1,6 +1,5 @@
 import { memo } from "react";
 import { Modal, Box } from "@mui/material";
-import DeleteIcon from "@mui/icons-material/Delete";
 
 import { StyledButton } from "@/app/styles/shared/buttons";
 import {
@@ -11,12 +10,14 @@ import {
 
 type UnsavedChangesModalProps = {
   open: boolean;
+  message: string;
   onClose: () => void;
   onConfirm: () => void;
 };
 
 function UnsavedChangesModal({
   open,
+  message,
   onClose,
   onConfirm,
 }: UnsavedChangesModalProps) {
@@ -33,25 +34,27 @@ function UnsavedChangesModal({
           variant="h6"
           component="h2"
         >
-          Unsaved Changes
+          Unsaved changes
         </StyledDialogTitle>
 
-        <StyledDialogText>
-          This group has unsaved results. If you leave now, the changes will be
-          discarded.
+        <StyledDialogText id="unsaved-changes-modal-description">
+          {message}
         </StyledDialogText>
 
-        <Box sx={{ mt: 5, display: "flex", justifyContent: "space-between" }}>
+        <Box
+          sx={{
+            mt: 5,
+            display: "flex",
+            justifyContent: "space-between",
+            gap: 2,
+            flexWrap: "wrap",
+          }}
+        >
           <StyledButton variant="outlined" onClick={onClose}>
-            Cancel
+            Stay
           </StyledButton>
-          <StyledButton
-            variant="contained"
-            color="error"
-            onClick={onConfirm}
-            startIcon={<DeleteIcon />}
-          >
-            Discard &amp; Leave
+          <StyledButton variant="contained" color="error" onClick={onConfirm}>
+            Leave without saving
           </StyledButton>
         </Box>
       </StyledDialog>

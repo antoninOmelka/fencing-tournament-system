@@ -137,10 +137,14 @@ function ParticipantsView() {
           <StyledButton
             variant="contained"
             color="error"
+            className="reset-results-button"
             onClick={() => setPendingAction("reset")}
             sx={filledActionSx}
           >
-            Reset results
+            <span className="reset-results-label">
+              Reset results
+              <span className="reset-results-note">(keep participants)</span>
+            </span>
           </StyledButton>
           <StyledButton
             variant="contained"

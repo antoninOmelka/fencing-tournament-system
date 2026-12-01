@@ -3,10 +3,12 @@
 import "@/app/styles/global/global.css";
 
 import { useState } from "react";
+import Link from "next/link";
 import GroupTable from "../components/GroupTable/GroupTable";
 import Loading from "../components/Loading/Loading";
 import RegenerateGroupsModal from "../components/RegenerateGroupsModal/RegenerateGroupsModal";
 import { StyledButton } from "../styles/shared/buttons";
+import { areGroupsComplete } from "../lib/areGroupsComplete";
 import { toGroupTableView } from "../lib/toGroupTableView";
 import { openGroupsPdf } from "../lib/openGroupsPdf";
 import MissingFieldsModal from "../components/MissingFieldsModal/MissingFieldsModal";
@@ -18,6 +20,7 @@ import {
   MissingParticipantFields,
 } from "../lib/missingParticipantFields";
 import { getParticipants } from "../services/participants";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import GroupsIcon from "@mui/icons-material/Groups";
 import PrintIcon from "@mui/icons-material/Print";
 import { CircularProgress } from "@mui/material";
@@ -67,6 +70,8 @@ function GroupTablesView() {
     }
   }
 
+  const groupsComplete = areGroupsComplete(groups);
+
   return (
     <>
       <div className="secondary-actions-container">
@@ -83,6 +88,7 @@ function GroupTablesView() {
           )}
           <StyledButton
             variant="contained"
+            className={groupsComplete ? "regenerate-done" : undefined}
             onClick={handleGenerateClick}
             disabled={isSaving}
             startIcon={
@@ -95,6 +101,17 @@ function GroupTablesView() {
           >
             Generate Groups
           </StyledButton>
+          {groupsComplete && (
+            <StyledButton
+              variant="contained"
+              className="results-link"
+              component={Link}
+              href="/results"
+              aria-label="Group results"
+            >
+              <ArrowForwardIcon />
+            </StyledButton>
+          )}
         </div>
       </div>
       <div className="groups-container">

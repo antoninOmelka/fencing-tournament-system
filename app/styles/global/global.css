@@ -300,6 +300,53 @@ main {
   gap: 12px 24px;
 }
 
+.regenerate-done.MuiButton-contained {
+  background-color: #9e9e9e;
+}
+
+.regenerate-done.MuiButton-contained:hover {
+  background-color: #757575;
+}
+
+.results-link.MuiButton-contained {
+  background-color: #2e7d32;
+  min-width: 56px;
+}
+
+.results-link.MuiButton-contained:hover {
+  background-color: #1b5e20;
+}
+
+.reset-results-button.MuiButton-contained {
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+.reset-results-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+
+.reset-results-note {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: none;
+}
+
+.playoff-standings .MuiTableBody-root .MuiTableRow-root.medal-gold {
+  background-color: #f3d36b;
+}
+
+.playoff-standings .MuiTableBody-root .MuiTableRow-root.medal-silver {
+  background-color: #d5d8dc;
+}
+
+.playoff-standings .MuiTableBody-root .MuiTableRow-root.medal-bronze {
+  background-color: #e0b48a;
+}
+
 .playoff-setup {
   display: flex;
   align-items: center;

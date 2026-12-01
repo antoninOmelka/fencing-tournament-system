@@ -3,8 +3,10 @@
 import "@/app/styles/global/global.css";
 
 import { useState } from "react";
+import Link from "next/link";
 import { CircularProgress, MenuItem, TextField } from "@mui/material";
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import PrintIcon from "@mui/icons-material/Print";
 import ReplayIcon from "@mui/icons-material/Replay";
 
@@ -15,6 +17,7 @@ import { StyledButton } from "../styles/shared/buttons";
 import { usePlayoff } from "../hooks/usePlayoff";
 import { useResults } from "../hooks/useResults";
 import { generatePlayoff } from "../lib/generatePlayoff";
+import { isPlayoffComplete } from "../lib/isPlayoffComplete";
 import { toPlayoffView } from "../lib/toPlayoffView";
 import { openPlayoffPdf } from "../lib/openPlayoffPdf";
 
@@ -110,6 +113,8 @@ function PlayoffView() {
     }
   }
 
+  const playoffComplete = isPlayoffComplete(playoff);
+
   return (
     <>
       <div className="secondary-actions-container">
@@ -124,12 +129,24 @@ function PlayoffView() {
           </StyledButton>
           <StyledButton
             variant="contained"
+            className={playoffComplete ? "regenerate-done" : undefined}
             onClick={() => setRegenerateModalOpen(true)}
             disabled={isSaving}
             startIcon={<ReplayIcon />}
           >
             Regenerate Playoff
           </StyledButton>
+          {playoffComplete && (
+            <StyledButton
+              variant="contained"
+              className="results-link"
+              component={Link}
+              href="/playoff-results"
+              aria-label="Playoff results"
+            >
+              <ArrowForwardIcon />
+            </StyledButton>
+          )}
         </div>
       </div>
       <div className="group-card">
